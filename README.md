@@ -123,8 +123,40 @@ Optional, if tcpdump is installed on Linux: start this in a third terminal befor
 sending a byte. Packet capture may require administrator privileges.
 
 ```sh
-sudo tcpdump -i lo -nn -vv -X 'udp port 50000'
+sudo tcpdump -i lo -nn -vv -K -X 'udp port 50000'
 ```
+
+Each part of the command has a specific job:
+
+| Part | Meaning |
+| --- | --- |
+| `sudo` | Runs the command with administrator privileges, which packet capture may require. This is a separate command, not a tcpdump option. |
+| `tcpdump` | Captures packets and prints their contents. |
+| `-i lo` | Captures on Linux's loopback interface, `lo`, where our `127.0.0.1` traffic travels. |
+| `-nn` | Keeps addresses and ports numeric instead of resolving them to hostnames and service names. |
+| `-vv` | Prints more detailed packet information, including IP header fields such as TTL and total length. |
+| `-K` | Skips tcpdump's checksum verification. The uppercase `K` matters; this does not disable checksum handling in the OS. |
+| `-X` | Prints packet bytes in hexadecimal and ASCII, including IP/UDP headers and payload but excluding the link-layer header. |
+| `'udp port 50000'` | Captures only UDP packets whose source or destination port is 50000. The quotes keep the filter together as one shell argument. |
+
+If you change `PORT` in `config.py`, update the port in the capture filter too.
+Stop the capture with Ctrl+C. See the
+[tcpdump manual](https://www.man7.org/linux/man-pages/man1/tcpdump.1.html)
+for more options.
+
+Without `-K`, you may see a warning such as
+`[bad udp cksum 0xfe1b -> 0x7b1b!]`. This means tcpdump found `0xfe1b` in the
+UDP checksum field but calculated `0x7b1b` as the expected complete checksum.
+For this loopback experiment, that is usually a capture artifact: Linux can keep
+a partial checksum in the packet and track checksum handling separately in
+internal metadata. On a physical interface, hardware may finish the checksum
+after the capture point; loopback stays inside the kernel instead.
+The [Wireshark documentation on checksum offloading](https://wiki.wireshark.org/CaptureSetup/Offloading)
+explains why partial checksums can appear invalid in captures.
+
+Receiving the expected payload at the server supports this explanation. `-K`
+only suppresses tcpdump's verification; it does not repair packets or prove that
+they are intact. Omit it when you want to investigate checksum problems.
 
 Compare UDP payload length with the enclosing IP packet length. A one-byte
 payload should show `UDP, length 1` and an IP length of 29. This capture step is
