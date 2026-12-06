@@ -1,12 +1,7 @@
 import argparse
 import socket
 
-
-# The loopback address sends traffic through this machine's IP stack, staying local.
-HOST = "127.0.0.1"
-
-# The destination port must match the port that server.py binds to.
-PORT = 50000
+from config import HOST, PORT
 
 
 def main():

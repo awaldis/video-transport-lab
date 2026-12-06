@@ -48,7 +48,11 @@ An empty datagram is still a message: it does not stop the server. A zero-valued
 byte is different from a zero-length payload.
 
 Stop the server with Ctrl+C. If the port is already in use, stop the other copy
-or change `PORT` in both scripts to the same unused port.
+or change `PORT` in `config.py` to an unused port.
+
+`config.py` defines `HOST` and `PORT` once. Both scripts import these settings
+when they start. After changing them, restart the server and run the client again
+so both processes use the updated values.
 
 ## What is the smallest thing we can send?
 

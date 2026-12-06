@@ -1,12 +1,6 @@
 import socket
 
-
-# Binding to loopback accepts traffic addressed to this machine's local IP path.
-# Other machines cannot reach this socket through a LAN address.
-HOST = "127.0.0.1"
-
-# The client must send to this same port, which identifies our receiving socket.
-PORT = 50000
+from config import HOST, PORT
 
 
 def main():
